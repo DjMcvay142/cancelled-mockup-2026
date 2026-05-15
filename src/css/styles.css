@@ -1,0 +1,1066 @@
+/* ============================================================
+   CANCELLED — Main Stylesheet
+   styles.css
+
+   TABLE OF CONTENTS:
+   1.  CSS Custom Properties (Variables)
+   2.  Reset & Base Styles
+   3.  Glass Utility Class
+   4.  Layout Helpers
+   5.  Navbar
+   6.  Hero
+   7.  Footer
+   ============================================================ */
+
+/* ============================================================
+   1. CSS CUSTOM PROPERTIES
+   ============================================================ */
+
+:root {
+  /* --- Colours --- */
+  --text-primary: #1a1a1a;
+  --text-secondary: #6e6e6e;
+  --white: #ffffff;
+
+  /* --- Glass Effect Values (legacy — used by .glass-panel on footer) --- */
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(24px) saturate(180%);
+  --glass-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /*
+    SURFACE DESIGN TOKENS — Item 7
+    
+    Shared tokens for every frosted surface on the page.
+    Changing these values updates the navbar, hero text card,
+    and any future glass panels all at once.
+    
+    --surface-blur       — backdrop-filter applied to all surfaces
+    --surface-radius     — shared border-radius for glass panels
+    --surface-nav        — navbar background (slightly more transparent
+                           because it floats over the full page)
+    --surface-card       — hero text card background (slightly more
+                           opaque for readability over the texture)
+    --surface-border-hi  — bright end of the gradient border (top rim)
+    --surface-border-mid — mid fade of the gradient border
+    --surface-border-lo  — near-invisible end (bottom rim)
+    --surface-shadow-ambient — wide soft lift shadow
+    --surface-shadow-contact — close sharp edge shadow
+  */
+  --surface-blur: blur(40px) saturate(200%) brightness(1.04);
+  --surface-radius: 20px;
+  --surface-nav: rgba(255, 255, 255, 0.14);
+  --surface-card: rgba(255, 255, 255, 0.18);
+  --surface-border-hi: rgba(255, 255, 255, 0.8);
+  --surface-border-mid: rgba(255, 255, 255, 0.25);
+  --surface-border-lo: rgba(255, 255, 255, 0.06);
+  --surface-shadow-ambient: 0 16px 48px rgba(0, 0, 0, 0.16);
+  --surface-shadow-contact: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --surface-inset-hi: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --surface-inset-lo: inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+
+  /* --- Typography --- */
+  --font-display: "Montserrat", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+
+  /* --- Sizing --- */
+  --container-width: 1200px;
+  --radius: 20px;
+  --radius-sm: 12px;
+
+  /* --- Transition --- */
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   2. RESET & BASE STYLES
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-image: url(../assets/background.jpg);
+  background-size: cover;
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* ============================================================
+   3. GLASS UTILITY CLASS
+   
+   backdrop-filter: blur() — blurs what's rendered behind 
+   the element. Requires transparency in the background.
+   
+   saturate(180%) — boosts colour behind the glass so it 
+   reads as rich and refracted rather than washed out.
+   
+   The inset box-shadow simulates the specular highlight 
+   on the rim of real glass.
+   ============================================================ */
+
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 9999px;
+  box-shadow: var(--glass-shadow);
+}
+
+/* ============================================================
+   4. LAYOUT HELPERS
+   ============================================================ */
+
+.container {
+  width: 57.5%;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* ============================================================
+   5. NAVBAR
+   ============================================================ */
+
+.navbar {
+  position: fixed;
+  width: 57.5%;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  padding: 16px 40px;
+  border-radius: 9999px;
+
+  /*
+    GRADIENT BACKGROUND
+    Instead of a flat rgba, we use a diagonal gradient.
+    The top-left catches more "light" so it's whiter.
+    The bottom-right is more transparent.
+    This alone makes the glass feel three-dimensional.
+  */
+  background: linear-gradient(
+    135deg,
+    var(--surface-nav) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  backdrop-filter: var(--surface-blur);
+  -webkit-backdrop-filter: var(--surface-blur);
+  border: none;
+  box-shadow:
+    var(--surface-shadow-ambient), var(--surface-shadow-contact),
+    var(--surface-inset-hi), var(--surface-inset-lo);
+
+  /*
+    Background is NOT in this transition — JS lerp handles that
+    directly via inline styles, so CSS transition would fight it.
+    Only box-shadow and transform get a transition here.
+  */
+  transition:
+    box-shadow 0.5s ease,
+    transform 0.3s ease;
+  isolation: isolate;
+}
+
+/*
+  GRADIENT BORDER — ::before pseudo-element
+
+  The mask technique is the cleanest way to do gradient borders in CSS.
+  Here's how it works:
+
+  1. We create an absolutely-positioned element that fills the navbar (inset: 0)
+  2. We give it padding: 1px — this is the "border thickness"
+  3. We fill it with a gradient (bright top-left → faint bottom-right)
+  4. We use CSS mask to punch out the content area, leaving only the 1px rim
+
+  The result: a border that's bright white at the top (where light hits the 
+  glass rim) and fades to nearly invisible at the bottom — exactly like real glass.
+
+  -webkit-mask-composite: xor  — Safari syntax
+  mask-composite: exclude      — Standard syntax
+  Both do the same thing: subtract the inner mask from the outer mask.
+*/
+.navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    var(--surface-border-hi) 0%,
+    var(--surface-border-mid) 40%,
+    var(--surface-border-lo) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/*
+  SPECULAR HIGHLIGHT — ::after pseudo-element
+
+  This is the single most important thing that makes glass look *liquid*.
+  It simulates light hitting the glass surface and creating a bright zone
+  in the upper portion of the element.
+
+  It's a radial/linear gradient that:
+  - Starts at rgba(255,255,255, 0.28) — visible but not harsh
+  - Fades to fully transparent toward the middle
+  - Sits inside the pill shape
+  - Has pointer-events: none so it doesn't block clicks
+*/
+.navbar::after {
+  content: "";
+  position: absolute;
+  /*
+    inset: 0 makes it fill the full navbar width — no left/right inset.
+    The previous left: 20%; right: 20% created a narrower shape that 
+    was visible as a distinct inner rounded rectangle.
+  */
+  inset: 0;
+  border-radius: inherit;
+  /*
+    Radial gradient centred at the top edge.
+    This creates a soft top-half glow that fades to transparent 
+    before reaching the sides — no hard edges, no visible inner shape.
+    Same technique as the cart button specular.
+  */
+  background: radial-gradient(
+    ellipse 80% 55% at 50% 0%,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+}
+
+/*
+  .scrolled only deepens the box-shadow now.
+  Background is fully handled by JS interpolation — no jump.
+  The 0.5s CSS transition on box-shadow makes this smooth.
+*/
+.navbar.scrolled {
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.14),
+    0 4px 12px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* 
+    z-index: 1 ensures the nav links render above the 
+    ::after specular highlight pseudo-element.
+  */
+  position: relative;
+  z-index: 1;
+}
+
+.logo-img {
+  height: 50px;
+  width: auto;
+  object-fit: contain;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.nav-links a {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--white);
+  letter-spacing: 0.01em;
+  transition: var(--transition);
+}
+
+.nav-links a:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+/*
+  focus-visible targets keyboard focus only — mouse clicks
+  do not trigger this. Prevents the focus ring from showing
+  when a user clicks a link, but keeps it visible for 
+  keyboard/tab navigation (WCAG 2.4.7 Focus Visible).
+*/
+.nav-links a:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 4px;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.nav-links .nav-cta {
+  /*
+    Circular glass button — same technique as navbar and hero card.
+    
+    display: inline-flex centres the icon inside the circle cleanly.
+    Without this, the <i> icon sits on the text baseline which 
+    can make it appear visually off-centre.
+  */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border-radius: 50%;
+
+  /* Glass background using shared surface token */
+  background: linear-gradient(
+    135deg,
+    var(--surface-nav) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  backdrop-filter: var(--surface-blur);
+  -webkit-backdrop-filter: var(--surface-blur);
+  border: none;
+  box-shadow:
+    var(--surface-shadow-ambient), var(--surface-shadow-contact),
+    var(--surface-inset-hi), var(--surface-inset-lo);
+
+  color: var(--white);
+  position: relative;
+  isolation: isolate;
+  transition: var(--transition);
+}
+
+/*
+  Gradient border — same mask technique as every other glass element.
+  On a circle, the bright rim at the top simulates overhead light
+  catching the rounded glass edge.
+*/
+.nav-links .nav-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    var(--surface-border-hi) 0%,
+    var(--surface-border-mid) 40%,
+    var(--surface-border-lo) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/*
+  Specular highlight — on a small circle this is a soft top-half
+  glow rather than a horizontal band. A radial gradient centred 
+  at the top edge reads as light catching a curved glass surface.
+*/
+.nav-links .nav-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse 80% 50% at 50% 0%,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  pointer-events: none;
+}
+
+/*
+  The icon must sit above the ::after specular layer.
+  z-index: 1 with position: relative lifts it above the 
+  pseudo-element stacking order.
+*/
+.nav-links .nav-cta i {
+  position: relative;
+  z-index: 1;
+  font-size: 1.1rem;
+}
+
+.nav-links .nav-cta:hover {
+  /* Frosted hover — glass becomes more opaque, lifts slightly */
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.4) 0%,
+    rgba(255, 255, 255, 0.2) 100%
+  );
+  color: var(--white);
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.16),
+    0 4px 10px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+  /* Suppress the underline from the general nav hover rule */
+  text-decoration: none;
+}
+
+/* ============================================================
+   6. HERO
+   ============================================================ */
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/*
+  CSS Grid — two columns:
+  auto  = left image column, only as wide as the image
+  1fr   = right text column, takes remaining space
+  gap: 80px gives generous breathing room between columns.
+*/
+.hero-content {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 80px;
+  padding: 0 80px;
+  position: relative;
+  z-index: 1;
+}
+
+/*
+  HERO IMAGE WRAPPER
+  
+  The glass frame lives here, not on the <img> itself.
+  <img> is a replaced element — browsers don't render
+  ::before or ::after on it, and inset box-shadows are 
+  unreliable on replaced elements too.
+  
+  The wrapper gives us a proper stacking context to work with:
+  
+  overflow: hidden   — clips the img to the border-radius 
+                       so the photo corners are rounded
+  isolation: isolate — new stacking context, keeps the 
+                       pseudo-elements contained within
+  position: relative — makes it the offset parent for 
+                       the absolutely-positioned pseudo-elements
+*/
+.hero-img-wrap {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  isolation: isolate;
+
+  /*
+    The shadow on a large hero image should be more dramatic
+    than on the navbar pill — it's a bigger surface casting 
+    a bigger shadow. Three layers:
+    
+    Layer 1 — wide ambient shadow (the "lift" of the whole card)
+    Layer 2 — close contact shadow (immediate depth at the edge)
+    Layer 3 — inset top rim highlight (the top glass edge catching light)
+    
+    No inset bottom this time — the image bottom blends into the 
+    page rather than lifting off it, which looks more editorial.
+  */
+  box-shadow:
+    0 40px 100px rgba(0, 0, 0, 0.28),
+    0 10px 28px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/*
+  GRADIENT BORDER — same mask technique as navbar and button.
+  
+  On a large portrait image, the border is the most visible 
+  part of the glass frame. We make the top-left brightest 
+  (simulating overhead ambient light) and fade toward the 
+  bottom-right corner.
+  
+  padding: 1px = 1px border thickness, same as navbar.
+*/
+.hero-img-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.3) 35%,
+    rgba(255, 255, 255, 0.08) 70%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  /* 
+    z-index: 2 — above the image and the specular,
+    so the border rim sits cleanly on top of everything
+  */
+  z-index: 2;
+}
+
+/*
+  SPECULAR HIGHLIGHT — the light catching the glass surface.
+  
+  On a tall portrait image this is different to the navbar pill:
+  - Wider (full width rather than inset from sides)
+  - Shorter proportionally (only top 18% — a narrow band of light)
+  - Slightly more opaque (larger surface area needs more presence)
+  - Only rounds the top corners to match the image frame
+  
+  This simulates an overhead light source reflecting off the 
+  top surface of the glass panel framing the photo.
+*/
+.hero-img-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  border-radius: var(--radius) var(--radius) 0 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/*
+  The image itself — just sizing and border-radius.
+  border-radius: inherit matches the wrapper so the
+  photo corners clip correctly with overflow: hidden.
+  Everything else is handled by the wrapper.
+*/
+/* Main hero image — height drives the overall layout proportions */
+.hero-img {
+  height: 78vh;
+  width: auto;
+  border-radius: inherit;
+  display: block;
+}
+
+/*
+  Right column — flex wrapper.
+  align-items: stretch forces all children (product image,
+  glass card, button) to the same width automatically.
+*/
+.hero-text {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 20px;
+  text-align: left;
+  height: 78vh;
+}
+
+/*
+  Product image wrapper override — scoped to .hero-text so
+  it only affects the right column image, not the main left portrait.
+  The main .hero-img-wrap shadow (40px/100px) is too heavy for
+  a smaller secondary image — this dials it back proportionally.
+*/
+.hero-text .hero-img-wrap {
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.2),
+    0 4px 10px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  min-height: 0;
+}
+
+/*
+  Product image — controlled size and framing.
+  object-position: center 20% biases toward the top of the shot
+  where the product subject typically sits.
+*/
+.hero-product {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: inherit;
+  display: block;
+}
+
+/* ── Hero Text Card ─────────────────────────────────────── */
+
+/*
+  Glass card — wraps eyebrow, headline, and subheadline.
+  Uses shared surface tokens so it stays visually consistent
+  with the navbar and any future glass panels.
+*/
+.hero-text-box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 48px 52px;
+  background: var(--surface-card);
+  backdrop-filter: var(--surface-blur);
+  -webkit-backdrop-filter: var(--surface-blur);
+  border-radius: var(--surface-radius);
+  border: none;
+  box-shadow:
+    var(--surface-shadow-ambient), var(--surface-shadow-contact),
+    var(--surface-inset-hi), var(--surface-inset-lo);
+  position: relative;
+  isolation: isolate;
+}
+
+/* Gradient border — same mask technique as navbar */
+.hero-text-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    var(--surface-border-hi) 0%,
+    var(--surface-border-mid) 40%,
+    var(--surface-border-lo) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Specular highlight */
+.hero-text-box::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 10%;
+  right: 10%;
+  height: 35%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+/* Content sits above the specular ::after */
+.hero-text-box > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Eyebrow ────────────────────────────────────────────── */
+
+/*
+  Decorative line before the label via ::before.
+  display: flex + align-items: center keeps line and text
+  on the same vertical axis.
+*/
+.hero-tag {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-tag::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.5);
+  flex-shrink: 0;
+}
+
+/* ── Headline ───────────────────────────────────────────── */
+
+/*
+  Two child spans carry opposing weights to create tension.
+  display: block on each span preserves two-line layout
+  without needing a <br> in the HTML.
+*/
+.hero-wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 6vw, 5.5rem);
+  color: var(--white);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.hero-wordmark-light {
+  display: block;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.hero-wordmark-bold {
+  display: block;
+  font-weight: 700;
+}
+
+/* ── Subheadline ────────────────────────────────────────── */
+
+/* DM Sans at 400 weight — built for readability at smaller sizes */
+.hero-sub {
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  margin-top: 4px;
+}
+
+/* -------------------------------------------------------
+   GLASS BUTTON
+   Same liquid glass technique as the navbar — gradient 
+   background, gradient border via ::before, specular 
+   via ::after — scaled to button proportions.
+   
+   Needs position: relative and isolation: isolate so 
+   the pseudo-elements are positioned relative to the 
+   button itself.
+------------------------------------------------------- */
+.btn-glass {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 12px 32px;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  backdrop-filter: blur(40px) saturate(200%) brightness(1.04);
+  -webkit-backdrop-filter: blur(40px) saturate(200%) brightness(1.04);
+  border: none;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+
+  transition: var(--transition);
+  position: relative;
+  isolation: isolate;
+}
+
+/* Gradient border — same mask technique as navbar */
+.btn-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(255, 255, 255, 0.25) 40%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Specular highlight — smaller on a button, covers top third */
+.btn-glass::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 15%;
+  right: 15%;
+  height: 40%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+/*
+  HOVER STATE
+  Glass becomes more opaque — like pressing your hand against 
+  a frosted window and the frost reacting to the warmth.
+  We do NOT go fully opaque (that breaks the glass aesthetic).
+  We increase the lift and deepen the shadow.
+*/
+.btn-glass:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.16),
+    0 4px 10px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+}
+
+/* -------------------------------------------------------
+   PRIMARY CTA BUTTON — glass treatment
+------------------------------------------------------- */
+.btn-primary {
+  display: inline-block;
+  padding: 14px 36px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--white);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  width: 100%;
+  text-align: center;
+  background: linear-gradient(
+    135deg,
+    var(--surface-nav) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  backdrop-filter: var(--surface-blur);
+  -webkit-backdrop-filter: var(--surface-blur);
+  border: none;
+  border-radius: var(--radius);
+  box-shadow:
+    var(--surface-shadow-ambient), var(--surface-shadow-contact),
+    var(--surface-inset-hi), var(--surface-inset-lo);
+  transition: var(--transition);
+  position: relative;
+  isolation: isolate;
+}
+
+.btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    var(--surface-border-hi) 0%,
+    var(--surface-border-mid) 40%,
+    var(--surface-border-lo) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 15%;
+  right: 15%;
+  height: 40%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.4) 0%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.16),
+    0 4px 10px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 3px;
+}
+
+/* ============================================================
+   7. FOOTER
+   ============================================================ */
+
+.footer {
+  padding: 60px 0;
+}
+
+.footer-inner {
+  padding: 24px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-logo {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+}
+
+.footer-brand p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-weight: 300;
+}
+
+.newsletter-label {
+  font-size: 0.875rem;
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+
+.newsletter-form {
+  display: flex;
+  gap: 8px;
+}
+
+.glass-input {
+  flex: 1;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 100px;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  outline: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: var(--transition);
+}
+
+.glass-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.glass-input:focus {
+  border-color: rgba(255, 255, 255, 1);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35);
+}
+
+.btn-glass-sm {
+  padding: 10px 22px;
+  background: var(--text-primary);
+  color: var(--white);
+  border: none;
+  border-radius: 100px;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-glass-sm:hover {
+  background: #333;
+  transform: translateY(-1px);
+}
+
+.footer-logo {
+  height: 50px;
+  width: auto;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  text-align: left;
+}
+
+.footer-links a {
+  font-size: 1.5rem;
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+
+.footer-links a:hover {
+  color: var(--text-primary);
+}
+
+.footer-links i {
+}
